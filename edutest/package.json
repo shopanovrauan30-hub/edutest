@@ -1,0 +1,12 @@
+{
+  "name": "edutest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EduTest — o'quv markazlar uchun mock test platformasi (Word test, avtomatik tekshirish, Excel natijalar, Telegram)",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/e2e.mjs"
+  },
+  "engines": { "node": ">=22.13" }
+}
