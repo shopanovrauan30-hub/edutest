@@ -32,6 +32,12 @@ const PORT = Number(process.env.PORT || 3100);
 const DEFAULT_CENTER = process.env.CENTER_NAME || 'EduTest';
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const REQUIRE_TELEGRAM = process.env.REQUIRE_TELEGRAM !== '0';
+// Admin telefon raqami (ixtiyoriy): shu raqam + ADMIN_PASSWORD bilan oddiy kirish formasidan admin panelga kiriladi
+const ADMIN_PHONE = (() => {
+  const d = String(process.env.ADMIN_PHONE || '').replace(/\D/g, '');
+  if (!d) return '';
+  return d.length === 9 ? '998' + d : d;
+})();
 const SESSION_TTL = 14 * 24 * 3600 * 1000;
 const ADMIN_TTL = 12 * 3600 * 1000;
 const GRACE_MS = 2 * 60 * 1000; // internet sababli kechikkan javoblarni qabul qilish muhlati (2 daqiqa)
@@ -638,6 +644,7 @@ async function api(req, res, url) {
     const first = cleanName(b.first_name, 'Ism');
     const last = cleanName(b.last_name, 'Familiya');
     const phone = cleanPhone(b.phone);
+    if (ADMIN_PHONE && phone === ADMIN_PHONE) throw new HttpError(409, 'Bu telefon raqam bilan ro‘yxatdan o‘tib bo‘lmaydi.');
     const tg = cleanTelegram(b.telegram);
     const pw = String(b.password ?? '');
     if (pw.length < 6 || pw.length > 100) throw new HttpError(400, 'Parol kamida 6 belgidan iborat bo‘lsin');
@@ -654,6 +661,21 @@ async function api(req, res, url) {
     const b = await readJson(req);
     let phone;
     try { phone = cleanPhone(b.phone); } catch { throw new HttpError(400, 'Telefon raqam yoki parol noto‘g‘ri'); }
+    // Admin ham shu forma orqali kiradi: admin telefon raqami + admin paroli bo'lsa, admin panelga o'tkaziladi
+    if (ADMIN_PHONE && phone === ADMIN_PHONE) {
+      const f = adminFails.get(ip);
+      if (f && f.until > now()) throw new HttpError(429, `Juda ko‘p xato urinish. ${Math.ceil((f.until - now()) / 60000)} daqiqadan so‘ng urinib ko‘ring.`);
+      if (safeEqual(String(b.password ?? ''), process.env.ADMIN_PASSWORD)) {
+        adminFails.delete(ip);
+        openSession(req, res, 'asid', { isAdmin: 1 }, ADMIN_TTL);
+        return json(res, 200, { ok: true, admin: true });
+      }
+      const cur = f || { n: 0, until: 0 };
+      cur.n++;
+      if (cur.n >= LOCK_AFTER) { cur.n = 0; cur.until = now() + LOCK_MS; }
+      adminFails.set(ip, cur);
+      throw new HttpError(401, 'Telefon raqam yoki parol noto‘g‘ri');
+    }
     const u = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone);
     if (u && u.locked_until > now()) {
       throw new HttpError(429, `Parol ${LOCK_AFTER} marta xato kiritildi. Hisob ${Math.ceil((u.locked_until - now()) / 60000)} daqiqaga bloklandi.`);

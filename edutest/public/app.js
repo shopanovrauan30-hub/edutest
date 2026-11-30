@@ -45,7 +45,8 @@ function loginPage() {
     clear(err);
     btn.disabled = true;
     try {
-      await api('/api/login', { method: 'POST', body: { phone: phone.input.value, password: pw.input.value } });
+      const r = await api('/api/login', { method: 'POST', body: { phone: phone.input.value, password: pw.input.value } });
+      if (r.admin) { location.href = '/admin#/dashboard'; return; } // admin raqami va paroli: admin panelga o'tadi
       me = await api('/api/me');
       go('#/cabinet');
     } catch (ex) { err.append(note('err', ex.message)); btn.disabled = false; }

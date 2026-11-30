@@ -17,6 +17,8 @@ Interfeys o'zbek tilida (lotin), telefonda qulay. Tashqi kutubxonalar yo'q (`npm
    - O'quvchilar: http://localhost:3100
    - Admin panel: http://localhost:3100/admin
 
+**Admin kirishi:** `.env` ga `ADMIN_PHONE=` (o'z telefon raqamingiz) ni ham yozing. Shunda oddiy kirish sahifasida shu raqam va admin parolini kiritsangiz, sayt sizni admin deb taniydi va admin panelga o'tkazadi. `/admin` sahifasi ham (faqat parol bilan) ishlayveradi. Admin raqami bilan o'quvchi sifatida ro'yxatdan o'tib bo'lmaydi.
+
 Sinov uchun: `npm test` — barcha qoidalarni (kod, taymer, aralashtirish, bloklash, Excel, Telegram...) avtomatik tekshiradi.
 
 ## 2. Ishlash tartibi (o'qituvchi uchun)
@@ -85,6 +87,7 @@ Token faqat muhit o'zgaruvchisida saqlanadi (kodda yo'q, GitHub'ga tushmaydi). T
 | `ADMIN_PASSWORD` | kuchli admin parol |
 | `TRUST_PROXY` | `1` |
 | `DATA_DIR` | `/var/data` |
+| `ADMIN_PHONE` | admin telefon raqami (ixtiyoriy, oddiy kirish formasidan admin bo'lib kirish uchun) |
 | `CENTER_NAME` | o'quv markaz nomi |
 | `NODE_VERSION` | `22.14.0` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Telegram (ixtiyoriy) |
